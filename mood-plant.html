@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>mood plant · bloom with feelings</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: radial-gradient(circle at 20% 30%, #2f5a3a, #1c3523);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+      padding: 1rem;
+    }
+    .greenhouse {
+      background: #f3e9c0;
+      background-image: linear-gradient(145deg, #fef9e6 0%, #e9dba7 100%);
+      border-radius: 4rem 4rem 3rem 3rem;
+      padding: 2.2rem 2.2rem 2.8rem;
+      box-shadow: 0 25px 40px #0f2b15, inset 0 0 0 2px #ffe9b6;
+      max-width: 700px;
+      width: 100%;
+    }
+    h1 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-size: 2.6rem;
+      font-weight: 400;
+      letter-spacing: 2px;
+      color: #2f4630;
+      text-shadow: 3px 3px 0 #c48b4b;
+      margin-bottom: 0.8rem;
+    }
+    h1 span {
+      font-size: 3rem;
+      transform: rotate(5deg);
+      display: inline-block;
+    }
+    .pot-area {
+      background: #b17d55;
+      border-radius: 40px 40px 30px 30px;
+      padding: 25px 30px 15px;
+      box-shadow: inset 0 -8px 0 #7a593a, 0 15px 12px #1f3b24;
+      margin-bottom: 1.5rem;
+    }
+    canvas {
+      display: block;
+      margin: 0 auto;
+      background: #b8d4a5;
+      background-image: radial-gradient(circle at 30% 40%, #d1e3bb, #9fb68c);
+      border-radius: 60px 60px 40px 40px;
+      box-shadow: inset 0 0 0 4px #a7bb93, 0 12px 0 #60855b;
+      width: 100%;
+      height: auto;
+      transition: box-shadow 0.15s, transform 0.2s;
+      cursor: pointer;
+    }
+    canvas:active {
+      transform: scale(0.99);
+    }
+    canvas.glow {
+      box-shadow: inset 0 0 0 4px #f9e572, 0 12px 0 #60855b, 0 0 20px #ffecaa;
+    }
+    .stats-grid {
+      background: #d19f67;
+      padding: 1.4rem 1.8rem;
+      border-radius: 4rem;
+      margin: 1.2rem 0 1.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem 1.2rem;
+      box-shadow: inset 0 -4px 0 #9f7a48, 0 7px 0 #5a4029;
+    }
+    .stat-pill {
+      background: #fff5d9;
+      border-radius: 60px;
+      padding: 0.5rem 1.5rem;
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: #2e4d32;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      box-shadow: inset 0 -3px 0 #d4b185;
+    }
+    .mood-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.7rem;
+      margin: 1rem 0 1.2rem;
+    }
+    .mood-btn {
+      background: #fdf6da;
+      border: none;
+      font-size: 3rem;
+      padding: 0.2rem 0.4rem;
+      min-width: 5rem;
+      border-radius: 50px;
+      box-shadow: 0 6px 0 #9f794b, 0 9px 12px #253d29;
+      transition: all 0.06s linear;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .mood-btn:active {
+      transform: translateY(6px);
+      box-shadow: 0 2px 0 #9f794b, 0 6px 10px #1f3123;
+    }
+    .history-area {
+      background: #ffeac2;
+      border-radius: 50px;
+      padding: 0.8rem 1.5rem;
+      margin: 1rem 0 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.2rem;
+      border: 2px solid #cbb185;
+    }
+    .history-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #493624;
+      background: #b78d5c;
+      padding: 0.3rem 1.2rem;
+      border-radius: 3rem;
+      color: #fcf0d5;
+    }
+    .history-icons {
+      display: flex;
+      gap: 0.6rem;
+      font-size: 2rem;
+      flex-wrap: wrap;
+    }
+    .history-icons span {
+      filter: drop-shadow(0 2px 2px #5f4a33);
+    }
+    .empty-history {
+      opacity: 0.5;
+      font-size: 1.6rem;
+    }
+    .message {
+      min-height: 2.8rem;
+      font-size: 1.5rem;
+      font-weight: 500;
+      color: #1f4f2b;
+      padding: 0.4rem;
+      text-align: center;
+    }
+    .reset-btn {
+      background: #a7612c;
+      border: none;
+      font-size: 1.6rem;
+      font-weight: 600;
+      padding: 0.7rem 2.5rem;
+      border-radius: 50px;
+      color: #fff2cc;
+      box-shadow: 0 5px 0 #5d3a1e, 0 8px 12px #172e1b;
+      cursor: pointer;
+      transition: 0.06s linear;
+      letter-spacing: 1px;
+      display: block;
+      margin: 1.5rem auto 0.5rem;
+    }
+    .reset-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 1px 0 #5d3a1e, 0 8px 12px #172e1b;
+    }
+  </style>
+</head>
+<body>
+<div class="greenhouse">
+  <h1>
+    <span>🪴</span> mood plant <span>🌼</span>
+  </h1>
+  <div class="pot-area">
+    <canvas id="plantCanvas" width="350" height="380"></canvas>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-pill">📏 <span id="heightValue">50</span></div>
+    <div class="stat-pill">💚 <span id="healthValue">50</span></div>
+    <div class="stat-pill">😌 <span id="lastMoodSpan">😊</span></div>
+  </div>
+  <div class="mood-bar">
+    <button class="mood-btn" data-mood="😊">😊</button>
+    <button class="mood-btn" data-mood="😍">😍</button>
+    <button class="mood-btn" data-mood="😐">😐</button>
+    <button class="mood-btn" data-mood="😢">😢</button>
+    <button class="mood-btn" data-mood="😠">😠</button>
+    <button class="mood-btn" data-mood="😴">😴</button>
+  </div>
+  <div class="history-area">
+    <span class="history-title">🌱 recent days</span>
+    <div class="history-icons" id="historyContainer">
+      <span class="empty-history">—</span>
+    </div>
+  </div>
+  <div class="message" id="message">✨ how do you feel today? ✨</div>
+  <button class="reset-btn" id="resetBtn">⟲ fresh start</button>
+</div>
+<script>
+  (function() {
+    const canvas = document.getElementById('plantCanvas');
+    const ctx = canvas.getContext('2d');
+    const heightSpan = document.getElementById('heightValue');
+    const healthSpan = document.getElementById('healthValue');
+    const lastMoodSpan = document.getElementById('lastMoodSpan');
+    const messageDiv = document.getElementById('message');
+    const historyContainer = document.getElementById('historyContainer');
+
+    const STORAGE_KEY = 'moodPlantPro';
+
+    const EFFECT = {
+      '😊': { h: 9, hp: 6 },
+      '😍': { h: 14, hp: 12 },
+      '😐': { h: 4, hp: 1 },
+      '😢': { h: 2, hp: -6 },
+      '😠': { h: -4, hp: -10 },
+      '😴': { h: 0, hp: 4 }
+    };
+
+    function defaultState() {
+      return {
+        height: 40,
+        health: 45,
+        lastMood: '😊',
+        moodHistory: [],
+        lastUpdateDate: ''
+      };
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.moodHistory && Array.isArray(parsed.moodHistory)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return defaultState();
+    }
+
+    let state = loadState();
+    if (!state.moodHistory) state.moodHistory = [];
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getTodayString() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function updateHistoryDisplay() {
+      const history = state.moodHistory || [];
+      if (history.length === 0) {
+        historyContainer.innerHTML = '<span class="empty-history">—</span>';
+        return;
+      }
+      let html = '';
+      history.slice(-7).forEach(entry => {
+        html += `<span title="${entry.date}">${entry.mood}</span>`;
+      });
+      historyContainer.innerHTML = html;
+    }
+
+    function updateStatsDisplay() {
+      heightSpan.textContent = Math.round(state.height);
+      healthSpan.textContent = Math.round(state.health);
+      lastMoodSpan.textContent = state.lastMood || '😊';
+    }
+
+    function addMoodToHistory(mood) {
+      const today = getTodayString();
+      if (!state.moodHistory) state.moodHistory = [];
+      const alreadyToday = state.moodHistory.some(e => e.date === today);
+      if (alreadyToday) return false;
+      state.moodHistory.push({ date: today, mood: mood });
+      if (state.moodHistory.length > 7) {
+        state.moodHistory = state.moodHistory.slice(-7);
+      }
+      state.lastMood = mood;
+      saveState();
+      updateHistoryDisplay();
+      return true;
+    }
+
+    function applyMood(mood) {
+      const today = getTodayString();
+      if (state.lastUpdateDate === today) {
+        messageDiv.innerText = '🌧️ already shared mood today — come back tomorrow';
+        canvas.classList.add('glow');
+        setTimeout(() => canvas.classList.remove('glow'), 200);
+        return false;
+      }
+      const effect = EFFECT[mood];
+      if (!effect) return false;
+
+      let newHeight = state.height + effect.h;
+      let newHealth = state.health + effect.hp;
+      newHeight = Math.min(100, Math.max(5, newHeight));
+      newHealth = Math.min(100, Math.max(5, newHealth));
+
+      state.height = newHeight;
+      state.health = newHealth;
+      state.lastMood = mood;
+      state.lastUpdateDate = today;
+
+      if (!state.moodHistory) state.moodHistory = [];
+      const alreadyToday = state.moodHistory.some(e => e.date === today);
+      if (!alreadyToday) {
+        state.moodHistory.push({ date: today, mood: mood });
+        if (state.moodHistory.length > 7) state.moodHistory = state.moodHistory.slice(-7);
+      }
+
+      saveState();
+      updateStatsDisplay();
+      updateHistoryDisplay();
+      drawPlant();
+
+      messageDiv.innerText = `🌱 logged ${mood} · your plant responds`;
+      canvas.classList.add('glow');
+      setTimeout(() => canvas.classList.remove('glow'), 300);
+      return true;
+    }
+
+    function resetPlant() {
+      state = defaultState();
+      saveState();
+      updateStatsDisplay();
+      updateHistoryDisplay();
+      drawPlant();
+      messageDiv.innerText = '✨ brand new sprout ✨';
+    }
+
+    function drawPlant() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const height = Math.min(100, Math.max(5, state.height));
+      const health = Math.min(100, Math.max(5, state.health));
+
+      const potBaseY = 340;
+      const stemBaseX = 175;
+      const maxStemHeight = 200;
+      const minStemHeight = 40;
+      const stemHeight = minStemHeight + (height / 100) * (maxStemHeight - minStemHeight);
+      const stemTopY = potBaseY - stemHeight;
+
+      ctx.fillStyle = '#936e3e';
+      ctx.beginPath();
+      ctx.ellipse(175, 360, 70, 18, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#b87c4b';
+      ctx.fillRect(125, 315, 100, 45);
+      ctx.fillStyle = '#7b5837';
+      ctx.fillRect(125, 350, 100, 12);
+      
+      const stemThick = 6 + (health / 25);
+      ctx.fillStyle = '#3f7842';
+      ctx.shadowColor = '#1d4a1d';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.ellipse(stemBaseX, potBaseY - stemHeight/2, stemThick, stemHeight/2, 0, 0, Math.PI*2);
+      ctx.fill();
+
+      const leafCount = Math.floor(3 + (height/15) + (health/20));
+      ctx.shadowBlur = 8;
+      for (let i = 0; i < leafCount; i++) {
+        const side = (i % 2 === 0) ? 1 : -1;
+        const offsetY = stemTopY + 25 + (i * 18);
+        if (offsetY > potBaseY - 30) continue;
+        const leafSize = 9 + (health * 0.08);
+        const greenVal = 80 + Math.floor(health * 1.2);
+        ctx.fillStyle = `rgb(35, ${Math.min(190, greenVal)}, 40)`;
+        ctx.beginPath();
+        ctx.ellipse(stemBaseX + side * (14 + i*2), offsetY, leafSize, leafSize*0.5, side*0.2, 0, Math.PI*2);
+        ctx.fill();
+      }
+
+      const flowerSize = 14 + (health * 0.1);
+      if (health > 70) {
+        ctx.fillStyle = '#f7c530';
+        ctx.shadowBlur = 15;
+        ctx.beginPath();
+        ctx.arc(stemBaseX, stemTopY - 10, flowerSize*0.9, 0, Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle = '#f05686';
+        for (let p=0; p<5; p++) {
+          let angle = p * (Math.PI*2/5);
+          let dx = Math.cos(angle)*flowerSize*0.6;
+          let dy = Math.sin(angle)*flowerSize*0.6;
+          ctx.beginPath();
+          ctx.arc(stemBaseX+dx, stemTopY-10+dy, flowerSize*0.5, 0, Math.PI*2);
+          ctx.fillStyle = '#ff91b5';
+          ctx.fill();
+        }
+        ctx.fillStyle = '#d43f6b';
+        ctx.beginPath();
+        ctx.arc(stemBaseX, stemTopY-10, flowerSize*0.5, 0, Math.PI*2);
+        ctx.fill();
+      } else if (health > 40) {
+        ctx.fillStyle = '#f2a7c1';
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(stemBaseX, stemTopY-10, flowerSize*0.8, 0, Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle = '#fad25e';
+        ctx.beginPath();
+        ctx.arc(stemBaseX-3, stemTopY-13, 5, 0, Math.PI*2);
+        ctx.arc(stemBaseX+3, stemTopY-7, 5, 0, Math.PI*2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#c6a13b';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(stemBaseX, stemTopY-8, flowerSize*0.6, 0, Math.PI*2);
+        ctx.fill();
+      }
+
+      if (height > 70) {
+        ctx.fillStyle = '#b3d95b';
+        ctx.shadowBlur = 6;
+        ctx.beginPath();
+        ctx.arc(stemBaseX-20, stemTopY+30, 7, 0, Math.PI*2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(stemBaseX+22, stemTopY+15, 6, 0, Math.PI*2);
+        ctx.fillStyle = '#9bc44d';
+        ctx.fill();
+      }
+
+      ctx.shadowBlur = 0;
+      ctx.shadowColor = 'transparent';
+    }
+
+    document.querySelectorAll('.mood-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const mood = e.currentTarget.getAttribute('data-mood');
+        applyMood(mood);
+      });
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', resetPlant);
+
+    window.addEventListener('load', () => {
+      updateStatsDisplay();
+      updateHistoryDisplay();
+      drawPlant();
+      const today = getTodayString();
+      if (state.lastUpdateDate === today) {
+        messageDiv.innerText = `🌻 already shared ${state.lastMood} today`;
+      } else {
+        messageDiv.innerText = `☀️ tap a mood to grow`;
+      }
+    });
+  })();
+</script>
+</body>
+</html>
